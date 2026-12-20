@@ -24,8 +24,22 @@ after(() => server.close());
 const call = (p, init = {}) => realFetch(base + p, { ...init, headers: { 'Content-Type': 'application/json', ...(init.headers || {}) } });
 const authed = (p, init = {}) => call(p, { ...init, headers: { Authorization: `Bearer ${TOKEN}`, ...(init.headers || {}) } });
 
-test('production refuses to start without a strong token', () => {
-  assert.throws(() => createApp({ svc: {}, token: 'short', production: true }));
+test('production without a strong token locks the API but keeps /health', async () => {
+  const app = createApp({ svc: {}, token: 'short', production: true });
+  const srv = await new Promise(r => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
+  const b = `http://127.0.0.1:${srv.address().port}`;
+  assert.equal((await realFetch(b + '/api/watchlist', { headers: { Authorization: 'Bearer short' } })).status, 503);
+  assert.equal((await realFetch(b + '/mcp/short', { method: 'POST' })).status, 503);
+  const h = await (await realFetch(b + '/health')).json();
+  assert.equal(h.tokenSet, false);
+  srv.close();
+});
+
+test('deep health checks data sources', async () => {
+  const h = await (await call('/health?deep=1')).json();
+  assert.equal(h.ok, true);
+  assert.equal(h.prices.ok, true);
+  assert.equal(h.news.ok, true);
 });
 
 test('health is open, API needs the token', async () => {

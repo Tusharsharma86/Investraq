@@ -41,15 +41,23 @@ Without Supabase settings it stores data in `server/data/investraq.json`.
 
 ## Deploy
 
-Two ways, both need `INVESTRAQ_TOKEN` (24+ random characters):
+Live on Vercel (free Hobby plan): `https://investraq-seven.vercel.app`, project `investraq`, region Mumbai (bom1).
+Storage is a private Vercel Blob store (`investraq-data`) holding one JSON file; Vercel sets its token itself.
+The project is deployed by upload, not linked to this repo yet: to auto-deploy on push, give the Vercel GitHub app
+access to this repo, then connect it in the project settings with Root Directory `server`.
 
-1. **Free:** Vercel (project root `server/`, uses `vercel.json`) + a Supabase project for storage
-   (run `sql/001_investraq.sql`, then set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`).
-   Vercel sleeps between calls, so set the repo variable `INVESTRAQ_URL` and secret `INVESTRAQ_TOKEN`
-   to turn on the `Alert check` workflow (every 15 min during market hours).
-2. **Always on:** Render Starter (`server/render.yaml`), checks alerts itself every 10 min during market hours.
+Setup you do once:
+1. Make a random token of 24+ characters. Add it in Vercel > investraq > Settings > Environment Variables as
+   `INVESTRAQ_TOKEN` (Production), then redeploy. Until then the API answers 503 and only `/health` works.
+2. Android app: Settings > server `https://investraq-seven.vercel.app` and the same token.
+3. Claude: add a custom connector with URL `https://investraq-seven.vercel.app/mcp/<token>`.
+4. Alerts while the market is open: add the same token as repo secret `INVESTRAQ_TOKEN` (Actions).
 
-Optional Telegram alerts: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+`https://investraq-seven.vercel.app/health?deep=1` checks the free data sources from the server.
+
+Other hosts: `server/render.yaml` (Render, always on, checks alerts itself) or Supabase storage
+(`sql/001_investraq.sql`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`). Optional Telegram alerts:
+`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
 ## Android app
 

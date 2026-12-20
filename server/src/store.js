@@ -1,4 +1,5 @@
 // Storage for one person's watchlist and alerts.
+// - Vercel Blob (one private JSON file) when BLOB_READ_WRITE_TOKEN or Vercel OIDC + BLOB_STORE_ID is set.
 // - Supabase (Postgres via its REST API) when SUPABASE_URL and SUPABASE_SERVICE_KEY are set.
 // - Otherwise a local JSON file (DATA_FILE, default ./data/investraq.json). Good for local use;
 //   on hosts without a persistent disk it resets on restart.
@@ -112,7 +113,38 @@ export class SupabaseStore {
   }
 }
 
+// Same data shape as FileStore, kept as one private JSON blob on Vercel Blob.
+export class BlobStore extends FileStore {
+  constructor(pathname = 'investraq/data.json', blob = null) {
+    super(pathname); this.blob = blob;
+  }
+  async sdk() { return this.blob || (this.blob = await import('@vercel/blob')); }
+  async load() {
+    if (this.data) return this.data;
+    const { get } = await this.sdk();
+    let res = null;
+    try { res = await get(this.file, { access: 'private', useCache: false }); }
+    catch (e) { if (!/not found|does not exist/i.test(e.message || '') && e.name !== 'BlobNotFoundError') throw e; }
+    if (res && res.statusCode === 200 && res.stream) {
+      const text = await new Response(res.stream).text();
+      this.data = { ...emptyData(), ...JSON.parse(text || '{}') };
+    } else this.data = emptyData();
+    return this.data;
+  }
+  async save() {
+    const run = async () => {
+      const { put } = await this.sdk();
+      await put(this.file, JSON.stringify(this.data), {
+        access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60
+      });
+    };
+    this.queue = this.queue.then(run, run);
+    return this.queue;
+  }
+}
+
 export function makeStore(env = process.env) {
+  if (env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID) return new BlobStore();
   if (env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY) return new SupabaseStore(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY);
   return new FileStore(env.DATA_FILE || path.resolve('data/investraq.json'));
 }

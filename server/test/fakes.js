@@ -15,7 +15,7 @@ function chart(symbol, name, closes, extra = {}) {
   };
 }
 
-export const prices = { 'RELIANCE.NS': [1400, 1410, 1420, 1415, 1500], 'TCS.NS': [3200, 3190, 3180, 3170, 3100] };
+export const prices = { '^NSEI': [26000, 26100, 26050, 26200, 26300], 'RELIANCE.NS': [1400, 1410, 1420, 1415, 1500], 'TCS.NS': [3200, 3190, 3180, 3170, 3100] };
 const names = { 'RELIANCE.NS': 'Reliance Industries Limited', 'TCS.NS': 'Tata Consultancy Services Limited' };
 
 const rss = `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>

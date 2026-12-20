@@ -1,6 +1,6 @@
 # Checks alerts every 15 minutes while NSE is open (Mon–Fri 09:15–15:30 IST = 03:45–10:00 UTC).
-# Needed when the server runs on a host that sleeps (e.g. Vercel). Off until the repo variable
-# INVESTRAQ_URL and the secret INVESTRAQ_TOKEN are set; a skipped job uses no Actions minutes.
+# Needed because the Vercel server sleeps between calls. Skips quietly until the repo secret
+# INVESTRAQ_TOKEN is set (Settings > Secrets and variables > Actions).
 name: Alert check
 on:
   schedule:
@@ -9,15 +9,16 @@ on:
     - cron: '0 10 * * 1-5'
   workflow_dispatch:
 permissions: {}
+env:
+  INVESTRAQ_URL: https://investraq-seven.vercel.app
 jobs:
   check:
-    if: ${{ vars.INVESTRAQ_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - name: Ask the server to check alerts
         env:
-          URL: ${{ vars.INVESTRAQ_URL }}
           TOKEN: ${{ secrets.INVESTRAQ_TOKEN }}
         run: |
-          curl -fsS --max-time 90 -X POST -H "Authorization: Bearer $TOKEN" "$URL/api/alerts/check" | head -c 2000
+          if [ -z "$TOKEN" ]; then echo "INVESTRAQ_TOKEN secret not set; skipping."; exit 0; fi
+          curl -fsS --max-time 90 -X POST -H "Authorization: Bearer $TOKEN" "$INVESTRAQ_URL/api/alerts/check" | head -c 2000
