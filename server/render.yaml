@@ -1,0 +1,23 @@
+# Optional Render Blueprint (paid Starter plan: always on, checks alerts itself).
+services:
+  - type: web
+    name: investraq
+    runtime: node
+    plan: starter
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: INVESTRAQ_TOKEN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: ALERT_CHECK_MINUTES
+        value: "10"

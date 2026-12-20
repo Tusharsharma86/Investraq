@@ -1,0 +1,19 @@
+{
+  "name": "investraq-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Investraq Android app: watchlist, prices, news and alerts (research only, no trading)",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

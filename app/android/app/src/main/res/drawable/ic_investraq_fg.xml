@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Investraq launcher foreground: a rising line over a baseline. 108dp canvas, safe zone 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#3A4670" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M30,74 L78,74" />
+    <path android:strokeColor="#6C8CFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M32,66 L46,52 L56,60 L76,38" />
+    <path android:fillColor="#2FBF71" android:pathData="M68,36 L80,34 L78,46 Z" />
+</vector>

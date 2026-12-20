@@ -1,0 +1,9 @@
+{
+  "appId": "com.investraq.app",
+  "appName": "Investraq",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#6C8CFF" }
+  }
+}
